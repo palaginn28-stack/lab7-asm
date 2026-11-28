@@ -1,0 +1,31 @@
+%include 'in_out.asm'
+section .data
+  msg db 'Наименьшее число: ',0h
+  a dd 52
+  b dd 33
+  c dd 40
+section .bss
+  min resb 10
+section .text
+  global _start
+_start:
+  ; min = a
+  mov ecx,[a]
+  mov [min],ecx
+  ; сравниваем min и b
+  cmp ecx,[b]
+  jl check_c        ; если min < b — идем дальше
+  mov ecx,[b]       ; иначе min = b
+  mov [min],ecx
+check_c:
+  mov ecx,[min]
+  cmp ecx,[c]
+  jl fin            ; если min < c — готово
+  mov ecx,[c]       ; иначе min = c
+  mov [min],ecx
+fin:
+  mov eax,msg
+  call sprint
+  mov eax,[min]
+  call iprintLF
+  call quit

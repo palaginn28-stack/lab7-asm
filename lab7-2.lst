@@ -1,0 +1,191 @@
+     1                                  %include 'in_out.asm'
+     1                              <1> ; --- in_out.asm ---
+     2                              <1> 
+     3                              <1> section .text
+     4                              <1> global sprint, sprintLF, sread, atoi, iprint, iprintLF, quit
+     5                              <1> 
+     6                              <1> sprint:
+     7 00000000 52                  <1>     push edx
+     8 00000001 51                  <1>     push ecx
+     9 00000002 53                  <1>     push ebx
+    10 00000003 50                  <1>     push eax
+    11 00000004 E82B000000          <1>     call strlen
+    12 00000009 89C2                <1>     mov edx, eax
+    13 0000000B 58                  <1>     pop eax
+    14 0000000C 89C1                <1>     mov ecx, eax
+    15 0000000E BB01000000          <1>     mov ebx, 1
+    16 00000013 B804000000          <1>     mov eax, 4
+    17 00000018 CD80                <1>     int 80h
+    18 0000001A 5B                  <1>     pop ebx
+    19 0000001B 59                  <1>     pop ecx
+    20 0000001C 5A                  <1>     pop edx
+    21 0000001D C3                  <1>     ret
+    22                              <1> 
+    23                              <1> sprintLF:
+    24 0000001E E8DDFFFFFF          <1>     call sprint
+    25 00000023 50                  <1>     push eax
+    26 00000024 B80A000000          <1>     mov eax, 0Ah
+    27 00000029 50                  <1>     push eax
+    28 0000002A 89E0                <1>     mov eax, esp
+    29 0000002C E8CFFFFFFF          <1>     call sprint
+    30 00000031 58                  <1>     pop eax
+    31 00000032 58                  <1>     pop eax
+    32 00000033 C3                  <1>     ret
+    33                              <1> 
+    34                              <1> strlen:
+    35 00000034 53                  <1>     push ebx
+    36 00000035 89C3                <1>     mov ebx, eax
+    37                              <1> nextchar:
+    38 00000037 803800              <1>     cmp byte [eax], 0
+    39 0000003A 7403                <1>     jz finished
+    40 0000003C 40                  <1>     inc eax
+    41 0000003D EBF8                <1>     jmp nextchar
+    42                              <1> finished:
+    43 0000003F 29D8                <1>     sub eax, ebx
+    44 00000041 5B                  <1>     pop ebx
+    45 00000042 C3                  <1>     ret
+    46                              <1> 
+    47                              <1> sread:
+    48 00000043 53                  <1>     push ebx
+    49 00000044 50                  <1>     push eax
+    50 00000045 BB00000000          <1>     mov ebx, 0
+    51 0000004A B803000000          <1>     mov eax, 3
+    52 0000004F CD80                <1>     int 80h
+    53 00000051 58                  <1>     pop eax
+    54 00000052 5B                  <1>     pop ebx
+    55 00000053 C3                  <1>     ret
+    56                              <1> 
+    57                              <1> atoi:
+    58 00000054 53                  <1>     push ebx
+    59 00000055 51                  <1>     push ecx
+    60 00000056 52                  <1>     push edx
+    61 00000057 56                  <1>     push esi
+    62 00000058 89C6                <1>     mov esi, eax
+    63 0000005A B800000000          <1>     mov eax, 0
+    64 0000005F B900000000          <1>     mov ecx, 0
+    65                              <1> .multiplyLoop:
+    66 00000064 31DB                <1>     xor ebx, ebx
+    67 00000066 8A1C0E              <1>     mov bl, [esi+ecx]
+    68 00000069 80FB30              <1>     cmp bl, 48
+    69 0000006C 7C14                <1>     jl .finished
+    70 0000006E 80FB39              <1>     cmp bl, 57
+    71 00000071 7F0F                <1>     jg .finished
+    72 00000073 80EB30              <1>     sub bl, 48
+    73 00000076 01D8                <1>     add eax, ebx
+    74 00000078 BB0A000000          <1>     mov ebx, 10
+    75 0000007D F7E3                <1>     mul ebx
+    76 0000007F 41                  <1>     inc ecx
+    77 00000080 EBE2                <1>     jmp .multiplyLoop
+    78                              <1> .finished:
+    79 00000082 BB0A000000          <1>     mov ebx, 10
+    80 00000087 F7F3                <1>     div ebx
+    81 00000089 5E                  <1>     pop esi
+    82 0000008A 5A                  <1>     pop edx
+    83 0000008B 59                  <1>     pop ecx
+    84 0000008C 5B                  <1>     pop ebx
+    85 0000008D C3                  <1>     ret
+    86                              <1> 
+    87                              <1> iprint:
+    88 0000008E 50                  <1>     push eax
+    89 0000008F 51                  <1>     push ecx
+    90 00000090 52                  <1>     push edx
+    91 00000091 56                  <1>     push esi
+    92 00000092 B900000000          <1>     mov ecx, 0
+    93                              <1> .divideLoop:
+    94 00000097 41                  <1>     inc ecx
+    95 00000098 31D2                <1>     xor edx, edx
+    96 0000009A BE0A000000          <1>     mov esi, 10
+    97 0000009F F7FE                <1>     idiv esi
+    98 000000A1 83C230              <1>     add edx, 48
+    99 000000A4 52                  <1>     push edx
+   100 000000A5 83F800              <1>     cmp eax, 0
+   101 000000A8 75ED                <1>     jnz .divideLoop
+   102                              <1> .printLoop:
+   103 000000AA 49                  <1>     dec ecx
+   104 000000AB 58                  <1>     pop eax
+   105 000000AC E820000000          <1>     call print_char
+   106 000000B1 83F900              <1>     cmp ecx, 0
+   107 000000B4 75F4                <1>     jnz .printLoop
+   108 000000B6 5E                  <1>     pop esi
+   109 000000B7 5A                  <1>     pop edx
+   110 000000B8 59                  <1>     pop ecx
+   111 000000B9 58                  <1>     pop eax
+   112 000000BA C3                  <1>     ret
+   113                              <1> 
+   114                              <1> iprintLF:
+   115 000000BB E8CEFFFFFF          <1>     call iprint
+   116 000000C0 50                  <1>     push eax
+   117 000000C1 B80A000000          <1>     mov eax, 0Ah
+   118 000000C6 50                  <1>     push eax
+   119 000000C7 89E0                <1>     mov eax, esp
+   120 000000C9 E832FFFFFF          <1>     call sprint
+   121 000000CE 58                  <1>     pop eax
+   122 000000CF 58                  <1>     pop eax
+   123 000000D0 C3                  <1>     ret
+   124                              <1> 
+   125                              <1> print_char:
+   126 000000D1 50                  <1>     push eax
+   127 000000D2 89E0                <1>     mov eax, esp
+   128 000000D4 E827FFFFFF          <1>     call sprint
+   129 000000D9 58                  <1>     pop eax
+   130 000000DA C3                  <1>     ret
+   131                              <1> 
+   132                              <1> quit:
+   133 000000DB BB00000000          <1>     mov ebx, 0
+   134 000000E0 B801000000          <1>     mov eax, 1
+   135 000000E5 CD80                <1>     int 80h
+   136 000000E7 C3                  <1>     ret
+     2                                  section .data
+     3 00000000 D092D0B2D0B5D0B4D0-       msg1 db 'Введите B: ',0h
+     3 00000009 B8D182D0B520423A20-
+     3 00000012 00                 
+     4 00000013 D09DD0B0D0B8D0B1D0-       msg2 db "Наибольшее число: ",0h
+     4 0000001C BED0BBD18CD188D0B5-
+     4 00000025 D0B520D187D0B8D181-
+     4 0000002E D0BBD0BE3A2000     
+     5 00000035 32300000                  A dd '20'
+     6 00000039 35300000                  C dd '50'
+     7                                  section .bss
+     8 00000000 <res Ah>                  max resb 10
+     9 0000000A <res Ah>                  B resb 10
+    10                                  
+    11                                  section .text
+    12                                    global _start
+    13                                  _start:
+    14                                    ; ---------- Вывод сообщения 'Введите B: '
+    15 000000E8 B8[00000000]              mov eax,msg1
+    16 000000ED E80EFFFFFF                call sprint
+    17                                    ; ---------- Ввод 'B'
+    18 000000F2 B9[0A000000]              mov ecx,B
+    19 000000F7 BA0A000000                mov edx,10
+    20 000000FC E842FFFFFF                call sread
+    21                                    ; ---------- Преобразование 'B' из символа в число
+    22 00000101 B8[0A000000]              mov eax,B
+    23 00000106 E849FFFFFF                call atoi
+    24 0000010B A3[0A000000]              mov [B],eax
+    25                                    ; ---------- Записываем 'A' в переменную 'max'
+    26 00000110 8B0D[35000000]            mov ecx,[A]
+    27 00000116 890D[00000000]            mov [max],ecx
+    28                                    ; ---------- Сравниваем 'A' и 'C'
+    29 0000011C 3B0D[39000000]            cmp ecx,[C]
+    30 00000122 7F0C                      jg check_B
+    31 00000124 8B0D[39000000]            mov ecx,[C]
+    32 0000012A 890D[00000000]            mov [max],ecx
+    33                                  ; ---------- Преобразование 'max(A,C)' из символа в число
+    34                                  check_B:
+    35 00000130 B8[00000000]              mov eax,max
+    36 00000135 E81AFFFFFF                call atoi
+    37 0000013A A3[00000000]              mov [max],eax
+    38                                    ; --- Сравниваем 'max(A,C)' и 'B' (как числа)
+    39 0000013F 8B0D[00000000]            mov ecx,[max]
+    40 00000145 3B0D[0A000000]            cmp ecx,[B]
+    41 0000014B 7F0C                      jg fin
+    42 0000014D 8B0D[0A000000]            mov ecx,[B]
+    43 00000153 890D[00000000]            mov [max],ecx
+    44                                    ; --- Вывод результата
+    45                                  fin:
+    46 00000159 B8[13000000]              mov eax, msg2
+    47 0000015E E89DFEFFFF                call sprint
+    48 00000163 A1[00000000]              mov eax,[max]
+    49 00000168 E84EFFFFFF                call iprintLF
+    50 0000016D E869FFFFFF                call quit
